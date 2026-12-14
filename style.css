@@ -82,12 +82,15 @@ input[type="range"] { width: 100%; min-width: 0; accent-color: var(--accent); cu
 .legend span { display: inline-flex; align-items: center; gap: .35rem; }
 .legend i { display: inline-block; inline-size: 1.15rem; border-top: 2px solid var(--swatch, var(--ink)); }
 .legend i.dashed { border-top-style: dashed; }
-.population-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; }
-#population-dots { display: block; width: 100%; height: auto; max-height: 140px; }
-.population-totals { display: flex; gap: 1rem; margin: 0; flex-wrap: wrap; }
-.population-totals div { min-width: 5.6rem; }
-.population-totals dt { font-size: .87rem; }
-.population-totals dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cohort-figure { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.cohort-figure h4 { font-size: 1.07rem; }
+.plot.cohort-plot { height: 340px; }
+.agent-key { display: flex; flex-wrap: wrap; gap: .2rem .45rem; margin-block: .25rem .4rem; }
+.agent-key button { display: inline-flex; align-items: center; gap: .25rem; min-height: 2rem; padding: .15rem .28rem; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--muted); font-size: .88rem; cursor: pointer; }
+.agent-key button:focus-visible, .agent-key button[aria-pressed="true"] { color: var(--ink); }
+.agent-key button[aria-pressed="true"] { background: var(--wash); border-color: var(--line); }
+.agent-key button:hover { background: var(--wash); }
+.agent-key svg { width: 1.05rem; height: .55rem; flex: none; }
 #policy-day { color: var(--muted); font-weight: 400; margin-left: .2rem; }
 .comparison-intro { margin-block: .55rem .9rem; }
 .comparison-plots { margin-top: .9rem; }
@@ -98,7 +101,6 @@ th { font-size: .88rem; }
 .footnote { margin-top: .8rem; font-size: .88rem; }
 @media (max-width: 850px) {
   h1 { font-size: 2.75rem; }
-  .population-panel { grid-template-columns: 1fr; gap: .45rem; }
   .method-grid { gap: .8rem; }
 }
 @media (max-width: 680px) {
@@ -119,6 +121,8 @@ th { font-size: .88rem; }
   .transitions b span { font-size: .8rem; }
   .arrow { min-width: 2.1rem; }
   .plot { height: 156px; }
+  .plot.cohort-plot { height: 285px; }
+  .agent-key button { min-height: 2.4rem; min-width: 2.4rem; }
 }
 @media print {
   .topbar, .playbar { position: static; }

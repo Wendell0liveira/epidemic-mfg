@@ -15,6 +15,10 @@
   const stepsPerDay = Math.round(1 / data.dt);
   const dayTicks = [0, 25, 50, 75, 100];
   const xRange = [0, data.bins.at(-1)];
+  const agentPalette = ['#255e9c', '#ab491f', '#147665', '#88458b', '#806212'];
+  const agentPatterns = ['none', '8 4', '2 3'];
+  const cohortKeys = [];
+  let focusedAgent = null;
   let timer;
 
   function svg(tag, attributes, text) {
@@ -54,7 +58,7 @@
     return {caption, plot};
   }
 
-  const agentFigures = data.paths.map((_, i) => figure($('#agents'), 'Agent ' + (i + 1)));
+  const agentFigures = data.paths.slice(0, 3).map((_, i) => figure($('#agents'), 'Agent ' + (i + 1)));
   const histogramFigures = names.map(name => figure($('#histograms'), name));
 
   function frame(plot, xDomain, yDomain, xTicks, yTicks, xLabel, yFormat) {
@@ -117,29 +121,72 @@
     figure.plot.replaceChildren(...chart.nodes);
   }
 
-  const popPlot = $('#population-dots');
-  const dotCount = 400;
-  const dots = Array.from({length: dotCount}, (_, i) =>
-    svg('circle', {cx: 7 + (i % 40) * 13, cy: 7 + Math.floor(i / 40) * 13, r: 4.1}));
-  popPlot.setAttribute('viewBox', '0 0 521 131');
-  popPlot.replaceChildren(...dots);
-  const totals = names.map((name, i) => {
-    const group = document.createElement('div');
-    const term = document.createElement('dt');
-    const value = document.createElement('dd');
-    term.textContent = name;
-    group.style.color = ink[i];
-    group.append(term, value);
-    $('#population-totals').append(group);
-    return value;
+  const cohort = data.paths.map((path, i) => {
+    // A fixed step policy stays in force until the next simulation time.
+    const adjustment = path.control.flatMap((value, j) =>
+      j === 0 || value === path.control[j - 1] ? [[j * data.dt, value]] :
+        [[j * data.dt, path.control[j - 1]], [j * data.dt, value]]);
+    adjustment.push([maxDay, path.control.at(-1)]);
+    return {
+      exposure: path.exposure.map((value, j) => [j * data.dt, value]),
+      adjustment,
+      color: agentPalette[i % agentPalette.length],
+      pattern: agentPatterns[Math.floor(i / agentPalette.length)],
+    };
   });
-  function drawPopulation(day) {
-    const shares = data.eq.shares[day];
-    const susceptibleEnd = Math.round(dotCount * shares[0]);
-    const infectiousEnd = Math.round(dotCount * (shares[0] + shares[1]));
-    dots.forEach((dot, i) => dot.setAttribute('fill', ink[i < susceptibleEnd ? 0 : i < infectiousEnd ? 1 : 2]));
-    shares.forEach((value, state) => { totals[state].textContent = percentage.format(value); });
-    popPlot.setAttribute('aria-label', names.map((name, state) => `${name} ${percentage.format(shares[state])}`).join(', '));
+  const maxCohortActivity = Math.ceil(Math.max(...data.paths.map(path => Math.max(...path.exposure))) * 2) / 2;
+  const minCohortControl = Math.min(-.02, Math.floor(Math.min(...data.paths.map(path => Math.min(...path.control))) * 50) / 50);
+  const maxCohortControl = Math.max(.02, Math.ceil(Math.max(...data.paths.map(path => Math.max(...path.control))) * 50) / 50);
+
+  for (const parent of document.querySelectorAll('.agent-key')) {
+    cohortKeys.push(cohort.map((agent, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Highlight agent ' + (i + 1));
+      button.setAttribute('aria-pressed', 'false');
+      const swatch = svg('svg', {viewBox: '0 0 21 8', 'aria-hidden': 'true'});
+      swatch.append(svg('line', {x1: 0, x2: 21, y1: 4, y2: 4, stroke: agent.color,
+        'stroke-width': 2.4, 'stroke-dasharray': agent.pattern}));
+      button.append(swatch, document.createTextNode(String(i + 1)));
+      button.addEventListener('click', () => {
+        focusedAgent = focusedAgent === i ? null : i;
+        cohortKeys.forEach(keys => keys.forEach((key, j) => key.setAttribute('aria-pressed', String(focusedAgent === j))));
+        drawCohort(Number(slider.value));
+      });
+      parent.append(button);
+      return button;
+    }));
+  }
+
+  function drawCohortPlot(plot, kind, range, ticks, day, format) {
+    const chart = frame(plot, [0, maxDay], range, dayTicks, ticks, 'Day', format);
+    const order = cohort.map((_, i) => i).filter(i => i !== focusedAgent);
+    if (focusedAgent !== null) order.push(focusedAgent);
+    for (const i of order) {
+      const agent = cohort[i];
+      const path = agent[kind].map(([day, value]) => [chart.x(day).toFixed(2), chart.y(value).toFixed(2)]);
+      const line = trace(path, agent.color);
+      line.setAttribute('stroke-dasharray', agent.pattern);
+      line.setAttribute('stroke-width', i === focusedAgent ? '3' : '1.5');
+      line.setAttribute('opacity', focusedAgent === null ? '.74' : i === focusedAgent ? '1' : '.14');
+      line.setAttribute('data-agent', i + 1);
+      chart.nodes.push(line);
+    }
+    cursor(chart, day);
+    if (focusedAgent !== null) {
+      const step = day * stepsPerDay;
+      const path = data.paths[focusedAgent];
+      const value = kind === 'exposure' ? path.exposure[step] : path.control[step];
+      if (value !== undefined) chart.nodes.push(mark(chart.x(day), chart.y(value), cohort[focusedAgent].color));
+    }
+    plot.replaceChildren(...chart.nodes);
+  }
+
+  function drawCohort(day) {
+    drawCohortPlot($('#cohort-activity'), 'exposure', [0, maxCohortActivity],
+      [0, maxCohortActivity / 2, maxCohortActivity], day, decimal.format);
+    drawCohortPlot($('#cohort-control'), 'adjustment', [minCohortControl, maxCohortControl],
+      [minCohortControl, minCohortControl / 2, 0, maxCohortControl / 2, maxCohortControl], day, decimal.format);
   }
 
   function drawTimeSeries(plot, series, limits, ticks, format, day) {
@@ -207,7 +254,7 @@
     slider.setAttribute('aria-valuetext', 'Day ' + day);
     $('#day-value').textContent = day;
     agentFigures.forEach((figure, i) => drawAgent(figure, data.paths[i], day));
-    drawPopulation(day);
+    drawCohort(day);
     const shareAxis = [0, .25, .5, .75, 1];
     drawTimeSeries($('#sir-plot'), eqSIR, [0, 1], shareAxis, tickPercent.format, day);
     $('#shares-label').textContent = names.map((name, i) => `${name} ${percentage.format(data.eq.shares[day][i])}`).join(' · ');

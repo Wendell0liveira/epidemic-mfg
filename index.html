@@ -95,13 +95,10 @@
       <section id="individuals" class="figure-section">
         <div class="section-head"><h3>Individual paths</h3><div class="legend health-key"></div></div>
         <div class="figures three" id="agents"></div>
-      </section>
-
-      <section id="population" class="figure-section">
-        <div class="section-head"><h3>The population at a glance</h3><p>Each dot represents 0.25% of the population.</p></div>
-        <div class="population-panel">
-          <svg id="population-dots" role="img" aria-label="Population by health status"></svg>
-          <dl id="population-totals" class="population-totals"></dl>
+        <div class="cohort-figure">
+          <div class="section-head"><h4>Activity paths for 15 agents</h4><p>Activity index, with 1 as the usual level.</p></div>
+          <div class="agent-key" aria-label="Activity path legend"></div>
+          <svg id="cohort-activity" class="plot cohort-plot" role="img" aria-label="Activity paths for 15 agents"></svg>
         </div>
       </section>
 
@@ -121,6 +118,11 @@
         <div class="figures two">
           <div><h4>Mean susceptible control over time</h4><svg id="mean-control" class="plot" role="img" aria-label="Average susceptible control over time"></svg></div>
           <div><h4>Control by current activity <span id="policy-day"></span></h4><svg id="feedback" class="plot" role="img" aria-label="Control policy by current activity on the selected day"></svg></div>
+        </div>
+        <div class="cohort-figure">
+          <div class="section-head"><h4>Control paths for the same 15 agents</h4><p>Control is zero after infection.</p></div>
+          <div class="agent-key" aria-label="Control path legend"></div>
+          <svg id="cohort-control" class="plot cohort-plot" role="img" aria-label="Individual control paths for the same 15 agents"></svg>
         </div>
       </section>
     </section>
