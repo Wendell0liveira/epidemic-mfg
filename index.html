@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A continuous-state mean-field game for contact activity during an SIR outbreak.">
+  <title>Behavioral SIR · Mean-field game</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#model">Skip to the model</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="wordmark" href="#model">Behavioral SIR</a>
+      <nav aria-label="Presentation">
+        <a href="#model">Model</a>
+        <a href="#numerics">Numerics</a>
+        <a href="#individuals">Simulation</a>
+        <a href="#comparison">Comparison</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="model" class="wrap intro">
+      <p class="eyebrow">Epidemic dynamics · Mean-field game</p>
+      <h1>Contact activity in an SIR epidemic</h1>
+      <p class="lede">Susceptible agents choose how quickly to change their contacts. Their choices change the epidemic they anticipate.</p>
+
+      <div class="model-grid">
+        <div>
+          <h2>Individual control</h2>
+          <p>Each agent carries a health state <i>H</i> and log activity <i>Y</i>. Contact activity is <i>X</i> = e<sup><i>Y</i></sup>, with <i>X</i> = 1 as the usual level.</p>
+          <math display="block" aria-label="dY equals negative Y over tau plus u, times dt, plus sigma dW">
+            <mi>d</mi><msub><mi>Y</mi><mi>t</mi></msub><mo>=</mo><mo>(</mo><mo>−</mo><mfrac><msub><mi>Y</mi><mi>t</mi></msub><mi>τ</mi></mfrac><mo>+</mo><msub><mi>u</mi><mi>t</mi></msub><mo>)</mo><mi>d</mi><mi>t</mi><mo>+</mo><mi>σ</mi><mi>d</mi><msub><mi>W</mi><mi>t</mi></msub>
+          </math>
+          <p>While susceptible, an agent chooses <i>u</i> ∈ [−0.2, 0.2]. In <i>I</i> and <i>R</i>, <i>u</i> = 0.</p>
+        </div>
+        <div class="cost-panel">
+          <h2>Individual cost</h2>
+          <p>For a given epidemic path, the agent minimizes expected cost over 100 days.</p>
+          <math display="block" aria-label="Running cost equals Y squared over two plus 25 u squared over two plus 0.7 when infectious">
+            <mi>ℓ</mi><mo>=</mo><mfrac><msup><mi>Y</mi><mn>2</mn></msup><mn>2</mn></mfrac><mo>+</mo><mfrac><mrow><mn>25</mn><msup><mi>u</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac><mo>+</mo><mn>0.7</mn><mspace width="0.15em"></mspace><msub><mi>𝟙</mi><mrow><mi>H</mi><mo>=</mo><mi>I</mi></mrow></msub>
+          </math>
+          <p>Activity away from the usual level, effort to adjust, and time infectious all incur costs. Being infectious on day 100 adds a terminal cost of 4.9.</p>
+        </div>
+      </div>
+
+      <div class="transition-block">
+        <h2>Health transitions</h2>
+        <div class="transitions" role="img" aria-label="Susceptible becomes infectious at rate beta times X times J I. Infectious becomes recovered at rate gamma.">
+          <b class="state-s">S <span>Susceptible</span></b>
+          <div class="arrow"><span>β<i>XJ</i><sub>I</sub></span><span aria-hidden="true">⟶</span></div>
+          <b class="state-i">I <span>Infectious</span></b>
+          <div class="arrow"><span>γ</span><span aria-hidden="true">⟶</span></div>
+          <b class="state-r">R <span>Recovered</span></b>
+        </div>
+        <p><i>J</i><sub>I</sub> = <i>I</i> × mean activity among infectious agents. Activity stays the same at a health jump. When everyone’s activity is held at 1, incidence reduces to β<i>SI</i>.</p>
+      </div>
+    </section>
+
+    <section id="numerics" class="band">
+      <div class="wrap">
+        <p class="eyebrow">Computation</p>
+        <h2>From individual choices to equilibrium</h2>
+        <div class="method-grid">
+          <article>
+            <h3>Backward · Best response</h3>
+            <p>Given a guess for <i>J</i><sub>I</sub>, test each candidate control on the exposure grid. A semi-Lagrangian step interpolates next-step values at three possible exposure outcomes and weights them by health-transition probabilities.</p>
+          </article>
+          <article>
+            <h3>Forward · Population</h3>
+            <p>Move mass using the chosen controls and the same interpolation weights. Infection transfers mass from S to I; recovery transfers it from I to R. The resulting infectious distribution gives a new <i>J</i><sub>I</sub>.</p>
+          </article>
+          <article>
+            <h3>Fixed point · Consistency</h3>
+            <p>Update the guess using 65% of the old curve and 35% of the new one. The run converged in 18 iterations, with a maximum pressure mismatch of 1.4 × 10<sup>−5</sup>.</p>
+          </article>
+        </div>
+        <p class="parameters">100 days · 0.25-day steps · 99% initially susceptible · initial activity 1 · τ = 7 days · σ = 0.13/√day · β = 0.28/day · γ = 1/7 per day</p>
+      </div>
+    </section>
+
+    <section class="wrap simulation" aria-labelledby="simulation-title">
+      <p class="eyebrow">Controlled equilibrium</p>
+      <h2 id="simulation-title">Simulation</h2>
+      <div class="playbar">
+        <button id="play" type="button"><span data-play-icon aria-hidden="true"></span><span data-play-label>Play</span></button>
+        <label for="day">Day <output id="day-value" for="day">0</output></label>
+        <input type="range" id="day" min="0" max="100" value="0" aria-label="Simulation day">
+      </div>
+
+      <section id="individuals" class="figure-section">
+        <div class="section-head"><h3>Individual paths</h3><div class="legend health-key"></div></div>
+        <div class="figures three" id="agents"></div>
+      </section>
+
+      <section id="population" class="figure-section">
+        <div class="section-head"><h3>The population at a glance</h3><p>Each dot represents 0.25% of the population.</p></div>
+        <div class="population-panel">
+          <svg id="population-dots" role="img" aria-label="Population by health status"></svg>
+          <dl id="population-totals" class="population-totals"></dl>
+        </div>
+      </section>
+
+      <section id="sir" class="figure-section">
+        <div class="section-head"><h3>Aggregate SIR dynamics</h3><div class="legend health-key"></div></div>
+        <p class="figure-caption" id="shares-label"></p>
+        <svg id="sir-plot" class="plot timeline" role="img" aria-label="Controlled SIR population shares over time"></svg>
+      </section>
+
+      <section id="distributions" class="figure-section">
+        <div class="section-head"><h3>Exposure distributions</h3><p>Share of the full population per activity bin.</p></div>
+        <div class="figures three" id="histograms"></div>
+      </section>
+
+      <section id="controls" class="figure-section">
+        <div class="section-head"><h3>Activity controls</h3><p>Negative control pushes log activity down.</p></div>
+        <div class="figures two">
+          <div><h4>Mean susceptible control over time</h4><svg id="mean-control" class="plot" role="img" aria-label="Average susceptible control over time"></svg></div>
+          <div><h4>Control by current activity <span id="policy-day"></span></h4><svg id="feedback" class="plot" role="img" aria-label="Control policy by current activity on the selected day"></svg></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="comparison" class="band">
+      <div class="wrap comparison">
+        <p class="eyebrow">Same model · Different behavior</p>
+        <h2>Controlled vs. uncontrolled</h2>
+        <p class="comparison-intro">Both runs start from the same population and use the same transmission rule. The baseline holds <i>u</i> = 0.</p>
+        <div class="legend comparison-key"></div>
+        <div class="figures two comparison-plots">
+          <div><h3>Population shares</h3><svg id="comparison-sir" class="plot timeline" role="img" aria-label="SIR comparison with and without control"></svg></div>
+          <div><h3>Mean susceptible activity</h3><svg id="comparison-activity" class="plot timeline" role="img" aria-label="Susceptible activity with and without control"></svg></div>
+        </div>
+        <table>
+          <thead><tr><th scope="col">Outcome</th><th scope="col">Uncontrolled</th><th scope="col">Controlled</th></tr></thead>
+          <tbody id="comparison-values"></tbody>
+        </table>
+        <p class="footnote">Illustrative parameters. Both runs use the same numerical grid.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
