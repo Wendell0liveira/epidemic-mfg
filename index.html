@@ -58,6 +58,22 @@
           <b class="state-r">R <span>Recovered</span></b>
         </div>
         <p><i>J</i><sub>I</sub> = <i>I</i> × mean activity among infectious agents. Activity stays the same at a health jump. When everyone’s activity is held at 1, incidence reduces to β<i>SI</i>.</p>
+        <div class="fp-block">
+          <h3>Fokker–Planck equations</h3>
+          <p>Each <i>m</i><sub>H</sub>(<i>t</i>, <i>y</i>) is the population density in compartment <i>H</i>. The infection rate is λ(<i>t</i>, <i>y</i>) = βe<sup><i>y</i></sup><i>J</i><sub>I</sub>(<i>t</i>).</p>
+          <math display="block" aria-label="Susceptible density evolves under controlled activity, minus infections. Infectious density evolves under uncontrolled activity, plus infections, minus recoveries. Recovered density evolves under uncontrolled activity, plus recoveries.">
+            <mtable columnalign="right left" columnspacing="0.4em" rowspacing="0.36em">
+              <mtr><mtd><msub><mo>∂</mo><mi>t</mi></msub><msub><mi>m</mi><mi>S</mi></msub></mtd><mtd><mo>=</mo><msub><mi mathvariant="script">D</mi><msubsup><mi>u</mi><mi>S</mi><mo>∗</mo></msubsup></msub><msub><mi>m</mi><mi>S</mi></msub><mo>−</mo><mi>λ</mi><msub><mi>m</mi><mi>S</mi></msub></mtd></mtr>
+              <mtr><mtd><msub><mo>∂</mo><mi>t</mi></msub><msub><mi>m</mi><mi>I</mi></msub></mtd><mtd><mo>=</mo><msub><mi mathvariant="script">D</mi><mn>0</mn></msub><msub><mi>m</mi><mi>I</mi></msub><mo>+</mo><mi>λ</mi><msub><mi>m</mi><mi>S</mi></msub><mo>−</mo><mi>γ</mi><msub><mi>m</mi><mi>I</mi></msub></mtd></mtr>
+              <mtr><mtd><msub><mo>∂</mo><mi>t</mi></msub><msub><mi>m</mi><mi>R</mi></msub></mtd><mtd><mo>=</mo><msub><mi mathvariant="script">D</mi><mn>0</mn></msub><msub><mi>m</mi><mi>R</mi></msub><mo>+</mo><mi>γ</mi><msub><mi>m</mi><mi>I</mi></msub></mtd></mtr>
+            </mtable>
+          </math>
+          <p>The activity operator is
+            <math aria-label="D u m is minus the y derivative of the drift times m, plus sigma squared over two times the second y derivative of m">
+              <msub><mi mathvariant="script">D</mi><mi>u</mi></msub><mi>m</mi><mo>=</mo><mo>−</mo><msub><mo>∂</mo><mi>y</mi></msub><mo>[</mo><mo>(</mo><mo>−</mo><mi>y</mi><mo>/</mo><mi>τ</mi><mo>+</mo><mi>u</mi><mo>)</mo><mi>m</mi><mo>]</mo><mo>+</mo><mfrac><msup><mi>σ</mi><mn>2</mn></msup><mn>2</mn></mfrac><msub><mo>∂</mo><mrow><mi>y</mi><mi>y</mi></mrow></msub><mi>m</mi>
+            </math>.
+          </p>
+        </div>
       </div>
     </section>
 
@@ -94,11 +110,11 @@
 
       <section id="individuals" class="figure-section">
         <div class="section-head"><h3>Individual paths</h3><div class="legend health-key"></div></div>
-        <div class="figures three" id="agents"></div>
+        <div class="figures agent-grid" id="agents"></div>
         <div class="cohort-figure">
-          <div class="section-head"><h4>Activity paths for 15 agents</h4><p>Activity index, with 1 as the usual level.</p></div>
+          <div class="section-head"><h4>Activity paths for 8 agents</h4><p>Activity index, with 1 as the usual level.</p></div>
           <div class="agent-key" aria-label="Activity path legend"></div>
-          <svg id="cohort-activity" class="plot cohort-plot" role="img" aria-label="Activity paths for 15 agents"></svg>
+          <svg id="cohort-activity" class="plot cohort-plot" role="img" aria-label="Activity paths for 8 agents"></svg>
         </div>
       </section>
 
@@ -118,11 +134,6 @@
         <div class="figures two">
           <div><h4>Mean susceptible control over time</h4><svg id="mean-control" class="plot" role="img" aria-label="Average susceptible control over time"></svg></div>
           <div><h4>Control by current activity <span id="policy-day"></span></h4><svg id="feedback" class="plot" role="img" aria-label="Control policy by current activity on the selected day"></svg></div>
-        </div>
-        <div class="cohort-figure">
-          <div class="section-head"><h4>Control paths for the same 15 agents</h4><p>Control is zero after infection.</p></div>
-          <div class="agent-key" aria-label="Control path legend"></div>
-          <svg id="cohort-control" class="plot cohort-plot" role="img" aria-label="Individual control paths for the same 15 agents"></svg>
         </div>
       </section>
     </section>
