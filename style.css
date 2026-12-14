@@ -43,8 +43,8 @@ math { max-width: 100%; color: var(--accent); }
 math[display="block"] { margin-block: .7rem; padding-block: .2rem; font-size: 1.25rem; overflow: auto; }
 .cost-panel { border-left: 1px solid var(--line); padding-left: 1.8rem; }
 .transition-block { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
-.fp-block { margin-top: 1.2rem; max-width: 62ch; }
-.fp-block math[display="block"] { text-align: left; }
+.hjb-block, .fp-block { margin-top: 1.2rem; max-width: 62ch; }
+.hjb-block math[display="block"], .fp-block math[display="block"] { text-align: left; }
 .transitions { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .6rem; }
 .transitions b { display: inline-flex; gap: .45rem; align-items: baseline; font-size: 1.35rem; }
 .transitions b span { font: 600 .94rem/1.3 "Segoe UI", system-ui, sans-serif; }
@@ -120,6 +120,7 @@ th { font-size: .88rem; }
   .model-grid { gap: 1.4rem; margin-top: 1.4rem; }
   .cost-panel { border-left: 0; padding-left: 0; }
   .transition-block { margin-top: 1.1rem; }
+  .hjb-block math[display="block"] { font-size: 1rem; }
   .transitions { gap: .3rem .45rem; }
   .transitions b { display: grid; gap: .08rem; justify-items: center; }
   .transitions b span { font-size: .8rem; }
@@ -127,6 +128,9 @@ th { font-size: .88rem; }
   .plot { height: 156px; }
   .plot.cohort-plot { height: 285px; }
   .agent-key button { min-height: 2.4rem; min-width: 2.4rem; }
+}
+@media (max-width: 360px) {
+  .hjb-block math[display="block"] { font-size: .9rem; }
 }
 @media print {
   .topbar, .playbar { position: static; }

@@ -58,6 +58,23 @@
           <b class="state-r">R <span>Recovered</span></b>
         </div>
         <p><i>J</i><sub>I</sub> = <i>I</i> × mean activity among infectious agents. Activity stays the same at a health jump. When everyone’s activity is held at 1, incidence reduces to β<i>SI</i>.</p>
+        <div class="hjb-block">
+          <h3>Hamilton–Jacobi–Bellman equations</h3>
+          <p><i>V</i><sub>H</sub>(<i>t</i>, <i>y</i>) is the expected remaining cost in compartment <i>H</i>. Only the susceptible equation minimizes over the activity control.</p>
+          <math display="block" aria-label="Negative time derivative of the susceptible value equals minimized running cost plus controlled activity generator, plus infection rate times the value difference. The infectious equation uses zero control and includes the recovery jump. The recovered equation has zero control and no jump.">
+            <mtable columnalign="right left" columnspacing="0.4em" rowspacing="0.36em">
+              <mtr><mtd><mo>−</mo><msub><mo>∂</mo><mi>t</mi></msub><msub><mi>V</mi><mi>S</mi></msub></mtd><mtd><mo>=</mo><munder><mo>min</mo><mi>u</mi></munder><mo>[</mo><msub><mi>ℓ</mi><mi>S</mi></msub><mo>+</mo><msub><mi mathvariant="script">L</mi><mi>u</mi></msub><msub><mi>V</mi><mi>S</mi></msub><mo>]</mo><mo>+</mo><mi>λ</mi><mo>(</mo><msub><mi>V</mi><mi>I</mi></msub><mo>−</mo><msub><mi>V</mi><mi>S</mi></msub><mo>)</mo></mtd></mtr>
+              <mtr><mtd><mo>−</mo><msub><mo>∂</mo><mi>t</mi></msub><msub><mi>V</mi><mi>I</mi></msub></mtd><mtd><mo>=</mo><msub><mi>ℓ</mi><mi>I</mi></msub><mo>+</mo><msub><mi mathvariant="script">L</mi><mn>0</mn></msub><msub><mi>V</mi><mi>I</mi></msub><mo>+</mo><mi>γ</mi><mo>(</mo><msub><mi>V</mi><mi>R</mi></msub><mo>−</mo><msub><mi>V</mi><mi>I</mi></msub><mo>)</mo></mtd></mtr>
+              <mtr><mtd><mo>−</mo><msub><mo>∂</mo><mi>t</mi></msub><msub><mi>V</mi><mi>R</mi></msub></mtd><mtd><mo>=</mo><msub><mi>ℓ</mi><mi>R</mi></msub><mo>+</mo><msub><mi mathvariant="script">L</mi><mn>0</mn></msub><msub><mi>V</mi><mi>R</mi></msub></mtd></mtr>
+            </mtable>
+          </math>
+          <p>Here <i>ℓ</i><sub>H</sub> is the running cost, evaluated at <i>u</i> = 0 in <i>I</i> and <i>R</i>. The activity generator is
+            <math aria-label="L u V is the activity drift times the first derivative of V plus sigma squared over two times the second derivative">
+              <msub><mi mathvariant="script">L</mi><mi>u</mi></msub><mi>V</mi><mo>=</mo><mo>(</mo><mo>−</mo><mi>y</mi><mo>/</mo><mi>τ</mi><mo>+</mo><mi>u</mi><mo>)</mo><msub><mo>∂</mo><mi>y</mi></msub><mi>V</mi><mo>+</mo><mfrac><msup><mi>σ</mi><mn>2</mn></msup><mn>2</mn></mfrac><msub><mo>∂</mo><mrow><mi>y</mi><mi>y</mi></mrow></msub><mi>V</mi>
+            </math>.
+          </p>
+          <p>Terminal values on day 100: <i>V</i><sub>S</sub> = <i>V</i><sub>R</sub> = 0 and <i>V</i><sub>I</sub> = 4.9.</p>
+        </div>
         <div class="fp-block">
           <h3>Fokker–Planck equations</h3>
           <p>Each <i>m</i><sub>H</sub>(<i>t</i>, <i>y</i>) is the population density in compartment <i>H</i>. The infection rate is λ(<i>t</i>, <i>y</i>) = βe<sup><i>y</i></sup><i>J</i><sub>I</sub>(<i>t</i>).</p>
