@@ -9,9 +9,9 @@
   --i: #ab491f;
   --r: #147665;
   --accent: #145e53;
-  --nav-height: 3.8rem;
+  --nav-height: 6.5rem;
   font: 16px/1.55 "Segoe UI", system-ui, sans-serif;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: calc(var(--nav-height) + .8rem);
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); }
@@ -28,7 +28,29 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .skip { position: fixed; inset: .5rem auto auto .5rem; transform: translateY(-160%); padding: .55rem .75rem; background: var(--paper); z-index: 10; }
 .skip:focus { transform: none; }
 .topbar { position: sticky; z-index: 4; top: 0; background: var(--paper); border-bottom: 1px solid var(--line); }
-.topbar-inner { min-height: var(--nav-height); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.topbar-inner { min-height: 3.8rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+[hidden] { display: none !important; }
+.stages { height: 2.7rem; gap: 1.8rem; border-top: 1px solid var(--line); }
+.stages a { display: inline-flex; gap: .45rem; align-items: center; height: 100%; border-bottom: 3px solid transparent; }
+.stages a[aria-current] { color: var(--accent); border-color: currentColor; font-weight: 700; }
+.stages b { font-size: .75rem; font-variant-numeric: tabular-nums; }
+.model-grid h3 { margin-top: 1.3rem; }
+.formula { display: block; font: italic 1.22rem/1.6 "Cambria Math", Georgia, serif; text-align: center; margin-top: .7rem; color: var(--accent); }
+.formula sub { font-size: .72em; }
+.rates { text-align: left; }
+.root { border-top: 1px solid; }
+.switch { display: flex; flex-wrap: wrap; gap: .3rem; margin: .75rem 0; }
+.switch:empty { display: none; }
+.switch button { border: 1px solid var(--line); border-radius: 4px; padding: .35rem .65rem; color: var(--muted); background: var(--paper); cursor: pointer; font-size: .9rem; }
+.switch button:hover { background: var(--wash); }
+.switch button[aria-pressed=true] { border-color: var(--accent); color: white; background: var(--accent); }
+#histograms h3 { margin-block: 1.25rem .45rem; color: var(--accent); }
+#behavior-plot { margin-bottom: 1.5rem; }
+.plot.joint { height: 255px; }
+#target-key, #policy-key { margin-bottom: .75rem; }
+.cross { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+.selected, #next { color: var(--accent); font-weight: 700; }
+#next { display: inline-block; margin-top: 1.5rem; }
 .wordmark { text-decoration: none; color: var(--accent); font-weight: 700; white-space: nowrap; }
 nav { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1.35rem; }
 nav a { text-decoration: none; color: var(--muted); font-size: .92rem; }
@@ -108,7 +130,13 @@ th { font-size: .88rem; }
   .method-grid { gap: .8rem; }
 }
 @media (max-width: 680px) {
-  :root { --nav-height: 4.55rem; scroll-padding-top: 5.4rem; }
+  :root { --nav-height: 7.25rem; }
+  .stages { justify-content: space-between; gap: 0; }
+  .stages b { display: none; }
+  .stages a { font-size: .83rem; }
+  .topbar-inner { min-height: 4.55rem; }
+  .formula { font-size: 1.07rem; }
+  td, th { font-size: .82rem; padding: .5rem .2rem; }
   .wrap { width: calc(100% - 2rem); }
   .topbar-inner { flex-direction: column; align-items: flex-start; justify-content: center; gap: .18rem; }
   nav { gap: .2rem .85rem; }
@@ -130,6 +158,8 @@ th { font-size: .88rem; }
   .agent-key button { min-height: 2.4rem; min-width: 2.4rem; }
 }
 @media (max-width: 360px) {
+  nav a, .stages a { font-size: .75rem; }
+  .switch button { font-size: .8rem; }
   .hjb-block math[display="block"] { font-size: .9rem; }
 }
 @media print {

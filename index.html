@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A continuous-state mean-field game for contact activity during an SIR outbreak.">
+  <meta name="description" content="Three SIR mean-field games with exposure, awareness and protection.">
   <title>Behavioral SIR · Mean-field game</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="data.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="data.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
   <a class="skip" href="#model">Skip to the model</a>
@@ -21,6 +21,11 @@
         <a href="#comparison">Comparison</a>
       </nav>
     </div>
+    <nav class="wrap stages" aria-label="Model stage">
+      <a href="?stage=1"><b>01</b> Exposure</a>
+      <a href="?stage=2"><b>02</b> + Awareness</a>
+      <a href="?stage=3"><b>03</b> + Protection</a>
+    </nav>
   </header>
 
   <main>
@@ -31,36 +36,57 @@
 
       <div class="model-grid">
         <div>
-          <h2>Individual control</h2>
+          <h2>Individual dynamics</h2>
           <p>Each agent carries a health state <i>H</i> and log activity <i>Y</i>. Contact activity is <i>X</i> = e<sup><i>Y</i></sup>, with <i>X</i> = 1 as the usual level.</p>
           <math display="block" aria-label="dY equals negative Y over tau plus u, times dt, plus sigma dW">
             <mi>d</mi><msub><mi>Y</mi><mi>t</mi></msub><mo>=</mo><mo>(</mo><mo>−</mo><mfrac><msub><mi>Y</mi><mi>t</mi></msub><mi>τ</mi></mfrac><mo>+</mo><msub><mi>u</mi><mi>t</mi></msub><mo>)</mo><mi>d</mi><mi>t</mi><mo>+</mo><mi>σ</mi><mi>d</mi><msub><mi>W</mi><mi>t</mi></msub>
           </math>
-          <p>While susceptible, an agent chooses <i>u</i> ∈ [−0.2, 0.2]. In <i>I</i> and <i>R</i>, <i>u</i> = 0.</p>
+          <p>The exposure control is <i>u</i> ∈ [−0.2, 0.2]. Only susceptible agents choose controls. All controls are zero in I and R.</p>
+          <div data-stage="2">
+            <h3>Awareness A</h3>
+            <p>Awareness follows the prevalence signal <i>g(I)</i> = <i>I</i> / (<i>I</i> + 0.05) with a nine-day adjustment time. Individuals experience independent shocks.</p>
+            <div class="formula">dA = (g(I) − A) dt / 9<br> + 0.14 √<span class="root">A(1 − A)</span> dW<sub>A</sub></div>
+          </div>
+          <div data-stage="3">
+            <h3>Protection P</h3>
+            <p>Agents choose a target <i>v</i> ∈ [0, 1]. Actual adherence adjusts over five days and fluctuates around the target.</p>
+            <div class="formula">dP = (v − P) dt / 5<br> + 0.09 √<span class="root">P(1 − P)</span> dW<sub>P</sub></div>
+          </div>
         </div>
         <div class="cost-panel">
           <h2>Individual cost</h2>
-          <p>For a given epidemic path, the agent minimizes expected cost over 100 days.</p>
-          <math display="block" aria-label="Running cost equals Y squared over two plus 25 u squared over two plus 0.7 when infectious">
+          <p>Given the epidemic path, the agent minimizes expected cost over 100 days. The base running cost is:</p>
+          <math display="block" aria-label="Base running cost equals Y squared over two plus 25 u squared over two plus 0.7 when infectious">
             <mi>ℓ</mi><mo>=</mo><mfrac><msup><mi>Y</mi><mn>2</mn></msup><mn>2</mn></mfrac><mo>+</mo><mfrac><mrow><mn>25</mn><msup><mi>u</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac><mo>+</mo><mn>0.7</mn><mspace width="0.15em"></mspace><msub><mi>𝟙</mi><mrow><mi>H</mi><mo>=</mo><mi>I</mi></mrow></msub>
           </math>
           <p>Activity away from the usual level, effort to adjust, and time infectious all incur costs. Being infectious on day 100 adds a terminal cost of 4.9.</p>
+          <div data-stage="2">
+            <h3>Concern while susceptible</h3>
+            <div class="formula">+ 0.14 A X<span data-stage="3"> (1 − 0.70 P)</span> 𝟙<sub>H=S</sub></div>
+            <p>Awareness makes unprotected contact more costly. It affects decisions, not transmission directly.</p>
+          </div>
+          <div data-stage="3">
+            <h3>Cost of precautions</h3>
+            <div class="formula">+ 0.10 P² / 2 + 0.32 v² / 2</div>
+            <p>Agents can reduce contacts or protect themselves during contact. Protection persists after infection and gradually fades when the target is zero.</p>
+          </div>
         </div>
       </div>
 
       <div class="transition-block">
         <h2>Health transitions</h2>
-        <div class="transitions" role="img" aria-label="Susceptible becomes infectious at rate beta times X times J I. Infectious becomes recovered at rate gamma.">
+        <div class="transitions" role="img" aria-label="Susceptible becomes infectious at rate lambda. Infectious becomes recovered at rate gamma.">
           <b class="state-s">S <span>Susceptible</span></b>
-          <div class="arrow"><span>β<i>XJ</i><sub>I</sub></span><span aria-hidden="true">⟶</span></div>
+          <div class="arrow"><span>λ</span><span aria-hidden="true">⟶</span></div>
           <b class="state-i">I <span>Infectious</span></b>
           <div class="arrow"><span>γ</span><span aria-hidden="true">⟶</span></div>
           <b class="state-r">R <span>Recovered</span></b>
         </div>
-        <p><i>J</i><sub>I</sub> = <i>I</i> × mean activity among infectious agents. Activity stays the same at a health jump. When everyone’s activity is held at 1, incidence reduces to β<i>SI</i>.</p>
+        <div class="formula rates">λ = β X<span data-stage="3"> (1 − 0.70 P)</span> J<sub>I</sub> &nbsp; &nbsp; J<sub>I</sub> = ∫ X<span data-stage="3"> (1 − 0.45 P)</span> m<sub>I</sub>(t,z) dz</div>
+        <p>Infectious pressure weights infectious agents by their activity.<span data-stage="3"> Protection reduces both acquisition and onward transmission.</span> Behavioral states do not jump when health changes.</p>
         <div class="hjb-block">
           <h3>Hamilton–Jacobi–Bellman equations</h3>
-          <p><i>V</i><sub>H</sub>(<i>t</i>, <i>y</i>) is the expected remaining cost in compartment <i>H</i>. Only the susceptible equation minimizes over the activity control.</p>
+          <p><i>V</i><sub>H</sub>(<i>t</i>, <i>z</i>) is the expected remaining cost in compartment <i>H</i>. Here <i>z</i> = <span id="coordinates"></span>, and <i>u</i> in the equations denotes <span id="actions"></span>.</p>
           <math display="block" aria-label="Negative time derivative of the susceptible value equals minimized running cost plus controlled activity generator, plus infection rate times the value difference. The infectious equation uses zero control and includes the recovery jump. The recovered equation has zero control and no jump.">
             <mtable columnalign="right left" columnspacing="0.4em" rowspacing="0.36em">
               <mtr><mtd><mo>−</mo><msub><mo>∂</mo><mi>t</mi></msub><msub><mi>V</mi><mi>S</mi></msub></mtd><mtd><mo>=</mo><munder><mo>min</mo><mi>u</mi></munder><mo>[</mo><msub><mi>ℓ</mi><mi>S</mi></msub><mo>+</mo><msub><mi mathvariant="script">L</mi><mi>u</mi></msub><msub><mi>V</mi><mi>S</mi></msub><mo>]</mo><mo>+</mo><mi>λ</mi><mo>(</mo><msub><mi>V</mi><mi>I</mi></msub><mo>−</mo><msub><mi>V</mi><mi>S</mi></msub><mo>)</mo></mtd></mtr>
@@ -68,16 +94,15 @@
               <mtr><mtd><mo>−</mo><msub><mo>∂</mo><mi>t</mi></msub><msub><mi>V</mi><mi>R</mi></msub></mtd><mtd><mo>=</mo><msub><mi>ℓ</mi><mi>R</mi></msub><mo>+</mo><msub><mi mathvariant="script">L</mi><mn>0</mn></msub><msub><mi>V</mi><mi>R</mi></msub></mtd></mtr>
             </mtable>
           </math>
-          <p>Here <i>ℓ</i><sub>H</sub> is the running cost, evaluated at <i>u</i> = 0 in <i>I</i> and <i>R</i>. The activity generator is
-            <math aria-label="L u V is the activity drift times the first derivative of V plus sigma squared over two times the second derivative">
-              <msub><mi mathvariant="script">L</mi><mi>u</mi></msub><mi>V</mi><mo>=</mo><mo>(</mo><mo>−</mo><mi>y</mi><mo>/</mo><mi>τ</mi><mo>+</mo><mi>u</mi><mo>)</mo><msub><mo>∂</mo><mi>y</mi></msub><mi>V</mi><mo>+</mo><mfrac><msup><mi>σ</mi><mn>2</mn></msup><mn>2</mn></mfrac><msub><mo>∂</mo><mrow><mi>y</mi><mi>y</mi></mrow></msub><mi>V</mi>
-            </math>.
+          <p>Here <i>ℓ</i><sub>H</sub> is the running cost, evaluated at <i>u</i> = 0 in <i>I</i> and <i>R</i>. The generator sums drift and diffusion over the coordinates of <i>z</i>:
+            <span class="formula">ℒ<sub>u</sub> V = ∑<sub>j</sub> [ b<sub>j</sub> ∂<sub>j</sub> V + ½ σ<sub>j</sub>² ∂<sub>jj</sub> V ]</span>
+            Each drift <i>b</i><sub>j</sub> and noise coefficient σ<sub>j</sub> comes from the individual dynamics above.
           </p>
           <p>Terminal values on day 100: <i>V</i><sub>S</sub> = <i>V</i><sub>R</sub> = 0 and <i>V</i><sub>I</sub> = 4.9.</p>
         </div>
         <div class="fp-block">
           <h3>Fokker–Planck equations</h3>
-          <p>Each <i>m</i><sub>H</sub>(<i>t</i>, <i>y</i>) is the population density in compartment <i>H</i>. The infection rate is λ(<i>t</i>, <i>y</i>) = βe<sup><i>y</i></sup><i>J</i><sub>I</sub>(<i>t</i>).</p>
+          <p>Each <i>m</i><sub>H</sub>(<i>t</i>, <i>z</i>) is the population density in compartment <i>H</i>.</p>
           <math display="block" aria-label="Susceptible density evolves under controlled activity, minus infections. Infectious density evolves under uncontrolled activity, plus infections, minus recoveries. Recovered density evolves under uncontrolled activity, plus recoveries.">
             <mtable columnalign="right left" columnspacing="0.4em" rowspacing="0.36em">
               <mtr><mtd><msub><mo>∂</mo><mi>t</mi></msub><msub><mi>m</mi><mi>S</mi></msub></mtd><mtd><mo>=</mo><msub><mi mathvariant="script">D</mi><msubsup><mi>u</mi><mi>S</mi><mo>∗</mo></msubsup></msub><msub><mi>m</mi><mi>S</mi></msub><mo>−</mo><mi>λ</mi><msub><mi>m</mi><mi>S</mi></msub></mtd></mtr>
@@ -85,10 +110,8 @@
               <mtr><mtd><msub><mo>∂</mo><mi>t</mi></msub><msub><mi>m</mi><mi>R</mi></msub></mtd><mtd><mo>=</mo><msub><mi mathvariant="script">D</mi><mn>0</mn></msub><msub><mi>m</mi><mi>R</mi></msub><mo>+</mo><mi>γ</mi><msub><mi>m</mi><mi>I</mi></msub></mtd></mtr>
             </mtable>
           </math>
-          <p>The activity operator is
-            <math aria-label="D u m is minus the y derivative of the drift times m, plus sigma squared over two times the second y derivative of m">
-              <msub><mi mathvariant="script">D</mi><mi>u</mi></msub><mi>m</mi><mo>=</mo><mo>−</mo><msub><mo>∂</mo><mi>y</mi></msub><mo>[</mo><mo>(</mo><mo>−</mo><mi>y</mi><mo>/</mo><mi>τ</mi><mo>+</mo><mi>u</mi><mo>)</mo><mi>m</mi><mo>]</mo><mo>+</mo><mfrac><msup><mi>σ</mi><mn>2</mn></msup><mn>2</mn></mfrac><msub><mo>∂</mo><mrow><mi>y</mi><mi>y</mi></mrow></msub><mi>m</mi>
-            </math>.
+          <p>The forward operator redistributes population mass:
+            <span class="formula">𝒟<sub>u</sub> m = ∑<sub>j</sub> [ −∂<sub>j</sub>(b<sub>j</sub> m) + ½ ∂<sub>jj</sub>(σ<sub>j</sub>² m) ]</span>
           </p>
         </div>
       </div>
@@ -101,18 +124,18 @@
         <div class="method-grid">
           <article>
             <h3>Backward · Best response</h3>
-            <p>Given a guess for <i>J</i><sub>I</sub>, test each candidate control on the exposure grid. A semi-Lagrangian step interpolates next-step values at three possible exposure outcomes and weights them by health-transition probabilities.</p>
+            <p>Fix the epidemic path. Work backward from day 100 with semi-Lagrangian steps: three noise outcomes per coordinate, linear interpolation and a minimum over 41 exposure adjustments<span data-stage="3"> and 21 protection targets in separate steps</span>.</p>
           </article>
           <article>
             <h3>Forward · Population</h3>
-            <p>Move mass using the chosen controls and the same interpolation weights. Infection transfers mass from S to I; recovery transfers it from I to R. The resulting infectious distribution gives a new <i>J</i><sub>I</sub>.</p>
+            <p>Transfer mass between S, I and R, then update activity<span data-stage="3">, protection</span><span data-stage="2"> and awareness</span>. Each step uses the transpose of the backward interpolation weights. Arrivals outside the grid are clipped to its endpoints.</p>
           </article>
           <article>
             <h3>Fixed point · Consistency</h3>
-            <p>Update the guess using 65% of the old curve and 35% of the new one. The run converged in 18 iterations, with a maximum pressure mismatch of 1.4 × 10<sup>−5</sup>.</p>
+            <p><span id="residual"></span></p>
           </article>
         </div>
-        <p class="parameters">100 days · 0.25-day steps · 99% initially susceptible · initial activity 1 · τ = 7 days · σ = 0.13/√day · β = 0.28/day · γ = 1/7 per day</p>
+        <p class="parameters">100 days · 0.5-day steps · 99% initially susceptible · initial activity 1<span data-stage="2"> · A₀ = 0</span><span data-stage="3"> · P₀ = 0</span> · τ = 7 days · σ = 0.13/√day · β = 0.28/day · γ = 1/7 per day · <span id="grid"></span></p>
       </div>
     </section>
 
@@ -127,9 +150,10 @@
 
       <section id="individuals" class="figure-section">
         <div class="section-head"><h3>Individual paths</h3><div class="legend health-key"></div></div>
+        <div class="switch" id="path-switch" aria-label="Individual state" role="group"></div>
         <div class="figures agent-grid" id="agents"></div>
         <div class="cohort-figure">
-          <div class="section-head"><h4>Activity paths for 8 agents</h4><p>Activity index, with 1 as the usual level.</p></div>
+          <div class="section-head"><h4 id="cohort-title">Exposure paths for 8 agents</h4><p>Illustrative paths, all starting susceptible.</p></div>
           <div class="agent-key" aria-label="Activity path legend"></div>
           <svg id="cohort-activity" class="plot cohort-plot" role="img" aria-label="Activity paths for 8 agents"></svg>
         </div>
@@ -142,15 +166,36 @@
       </section>
 
       <section id="distributions" class="figure-section">
-        <div class="section-head"><h3>Exposure distributions</h3><p>Share of the full population per activity bin.</p></div>
-        <div class="figures three" id="histograms"></div>
+        <div class="section-head"><h3>Distributions by health state</h3><p>Share of the full population in each bin.</p></div>
+        <div id="histograms"></div>
+      </section>
+
+      <section class="figure-section" data-stage="2" id="behavior">
+        <div class="section-head"><h3>Behavior over time</h3><p id="behavior-values"></p></div>
+        <div class="legend" id="behavior-key"></div>
+        <svg class="plot timeline" id="behavior-plot" role="img" aria-label="Awareness and the prevalence signal"></svg>
+        <div class="section-head"><h3>Correlations among susceptible agents</h3><p>Pearson correlation, weighted by susceptible mass.</p></div>
+        <div class="switch" id="pair-switch" role="group" aria-label="State pair"></div>
+        <div class="figures two">
+          <div><h4 id="joint-title"></h4><p class="figure-caption" id="joint-caption"></p><svg class="plot joint" id="joint" role="img" aria-label="Joint distribution among susceptible agents"></svg></div>
+          <div><h4 id="correlation-title"></h4><p class="figure-caption" id="correlation-caption"></p><svg class="plot joint" id="correlation" role="img" aria-label="Daily correlation"></svg></div>
+        </div>
       </section>
 
       <section id="controls" class="figure-section">
         <div class="section-head"><h3>Activity controls</h3><p>Negative control pushes log activity down.</p></div>
+        <div class="legend" id="policy-key" data-stage="2"></div>
         <div class="figures two">
           <div><h4>Mean susceptible control over time</h4><svg id="mean-control" class="plot" role="img" aria-label="Average susceptible control over time"></svg></div>
-          <div><h4>Control by current activity <span id="policy-day"></span></h4><svg id="feedback" class="plot" role="img" aria-label="Control policy by current activity on the selected day"></svg></div>
+          <div><h4>Control by activity<span data-stage="3"> at P = 0</span> <span id="policy-day"></span></h4><svg id="feedback" class="plot" role="img" aria-label="Control policy by current activity on the selected day"></svg></div>
+        </div>
+      </section>
+      <section class="figure-section" data-stage="3">
+        <div class="section-head"><h3>Protection controls</h3><p>Target and actual adherence among susceptible agents.</p></div>
+        <div class="legend" id="target-key"></div>
+        <div class="figures two">
+          <div><h4>Mean target and protection</h4><svg id="target" class="plot" role="img" aria-label="Protection target and adherence"></svg></div>
+          <div><h4>Target by protection at X = 1</h4><svg id="target-rule" class="plot" role="img" aria-label="Target by protection and awareness"></svg></div>
         </div>
       </section>
     </section>
@@ -159,7 +204,7 @@
       <div class="wrap comparison">
         <p class="eyebrow">Same model · Different behavior</p>
         <h2>Controlled vs. uncontrolled</h2>
-        <p class="comparison-intro">Both runs start from the same population and use the same transmission rule. The baseline holds <i>u</i> = 0.</p>
+        <p class="comparison-intro">Both runs start from the same population and use the same transmission rule. The baseline sets all controls to zero.</p>
         <div class="legend comparison-key"></div>
         <div class="figures two comparison-plots">
           <div><h3>Population shares</h3><svg id="comparison-sir" class="plot timeline" role="img" aria-label="SIR comparison with and without control"></svg></div>
@@ -169,7 +214,16 @@
           <thead><tr><th scope="col">Outcome</th><th scope="col">Uncontrolled</th><th scope="col">Controlled</th></tr></thead>
           <tbody id="comparison-values"></tbody>
         </table>
-        <p class="footnote">Illustrative parameters. Both runs use the same numerical grid.</p>
+        <p class="footnote">Illustrative parameters, not fitted to epidemic data. Both runs use the same numerical grid.</p>
+        <div class="cross">
+          <h2>Across the three models</h2>
+          <p class="comparison-intro">Infectious share over 100 days. The uncontrolled trajectory is common to all three models.</p>
+          <div class="legend" id="stage-key"></div>
+          <svg id="stage-plot" class="plot timeline" role="img" aria-label="Infectious share across model stages"></svg>
+          <table><thead><tr><th>Model</th><th>Peak</th><th>Day</th><th>Ever infected</th></tr></thead><tbody id="outcomes"></tbody></table>
+          <p class="footnote">Grid check: halving the time step and grid spacing gave peaks of 16.14% for exposure and 16.25% with awareness. Their small difference is exploratory. The protection model has not been grid-refined.</p>
+          <a id="next"></a>
+        </div>
       </div>
     </section>
   </main>
